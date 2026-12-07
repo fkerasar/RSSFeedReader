@@ -1,50 +1,86 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: uninitialized -> 1.0.0 (initial constitution)
+Modified principles: None; initial principles established.
+Added sections: Security & Technical Constraints; Delivery & Quality Gates.
+Removed sections: None.
+Follow-up TODOs: Confirm the original ratification date.
+-->
+# RSS Feed Reader Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. MVP Scope and Incremental Delivery
+Every change MUST fit the currently approved delivery phase. The MVP is limited to
+adding feed subscription URLs and displaying the in-memory subscription list; it
+MUST NOT fetch or parse feeds, persist data, or remove subscriptions. Extended-MVP
+feed fetching and item display MUST be introduced only as an explicitly scoped
+phase change. This keeps the proof of concept small and its completion criteria
+verifiable.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Security and Safe Data Handling
+User-provided URLs and feed content MUST be treated as untrusted data. The UI
+MUST render them as text or safely encoded links, never as executable markup.
+When network fetching is added, the backend MUST restrict requests to HTTP or
+HTTPS, enforce time and response-size limits, and validate resolved destination
+addresses at connection time and after every redirect, blocking loopback,
+private, and link-local addresses. XML parsing MUST disable external entity
+resolution. These controls protect users and the local machine from hostile
+feed URLs and content without adding network validation to the in-memory MVP.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Maintainable, Minimal Architecture
+The Go Web API MUST own subscription state and API behavior; the Vue.js frontend
+MUST own presentation and user interaction. New behavior MUST use clear,
+testable boundaries and the project's existing conventions. Contributors MUST
+avoid dependencies and abstractions that do not solve a demonstrated current
+need, and MUST keep configuration such as the API URL out of hardcoded source
+values. This preserves a simple MVP while allowing documented future growth.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Verified Behavior and Code Quality
+Every change MUST be checked with the narrowest relevant automated tests and
+static checks available in the project. Tests MUST cover changed behavior at
+the appropriate boundary; API/frontend integration changes MUST verify the
+contract between them. The MVP's core acceptance behavior is that adding a URL
+updates the displayed subscription list. Changes MUST not be considered complete
+if applicable checks fail or their failure is unexplained.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Clear, Cross-Platform User Experience
+The MVP MUST provide a simple, functional way to enter a subscription URL and
+see the updated list without requiring feed operations. Implementation and
+configuration MUST remain usable on Windows, macOS, and Linux. User-facing
+failures introduced by a change MUST be communicated clearly rather than
+silently ignored.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Security & Technical Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+The application uses a Go Web API backend and Vue.js frontend. Backend/frontend
+communication MUST use the configured API URL, and backend CORS MUST allow only
+the configured frontend origin(s); wildcard origins MUST NOT be used. MVP
+subscriptions MAY be stored in memory and URLs MAY be accepted without feed
+validation because the MVP does not request them.
+Network access, feed parsing, persistence, and rendered feed content are outside
+the MVP and MUST follow Principle II when introduced.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Delivery & Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Before declaring a change complete, contributors MUST run the relevant tests
+and checks and confirm that the backend starts, the frontend loads, and the
+configured frontend can reach the backend for changes that affect local
+development or API integration. Feature acceptance MUST be measured against
+the requirements for its declared phase; future-phase features MUST NOT be
+treated as MVP requirements. Reviews MUST check scope, safe handling of
+untrusted input, maintainability, and test evidence.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs project decisions and MUST be followed by feature
+specifications, plans, implementation, and reviews. Amendments MUST be made in
+this file and reviewed for their effect on existing principles and delivery
+scope. Versioning follows semantic versioning: MAJOR for incompatible changes
+or removals to governance, MINOR for new principles or materially expanded
+requirements, and PATCH for clarifications and non-semantic wording changes.
+Contributors and reviewers MUST check proposed work against this constitution
+and identify any conflict before implementation; an exception MUST be explicit
+and documented with the relevant change.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): confirm original adoption date | **Last Amended**: 2026-12-06
